@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xpob"
+version = "1.3.1"
+description = "XPOB3: OB stars from Gaia DR3 XP spectra with empirical main-sequence templates (Paper I code)"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.9"
+# Enough for the Zenodo files: xpob.templates.template_at(..., grid="xpob3_templates.h5") and reading the tables.
+dependencies = ["numpy", "scipy", "astropy", "h5py"]
+
+[project.optional-dependencies]
+# The pipeline and the GPU fitter (README "Python environment").
+pipeline = ["torch", "pandas", "polars", "gaiaxpy", "dustmaps", "healpy", "tqdm"]
+
+[tool.setuptools]
+packages = ["xpob"]
+
+[tool.setuptools.package-data]
+xpob = ["rv_data/*.txt"]

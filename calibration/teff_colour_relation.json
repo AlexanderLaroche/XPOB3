@@ -1,0 +1,42 @@
+{
+ "coeffs": [
+  -1.0289029397431164,
+  0.8711110670554886,
+  -0.5116139833732402,
+  -0.34641654671055716
+ ],
+ "x0": 4.3,
+ "form": "bp_rp0_fit = polyval(coeffs, logTeff - x0)",
+ "teff_kK": [
+  10.0,
+  42.99999999999997
+ ],
+ "calibrators": "IACOB spectroscopic Teff and Quintana et al. (2025) SED Teff, Edenhofer23 sightlines",
+ "n_q25": 22204,
+ "n_iacob": 243,
+ "sigma_E": {
+  "all": {
+   "a": 0.030165480406843272,
+   "f": 0.08097238629955861,
+   "n": 405
+  },
+  "Edenhofer23": {
+   "a": 0.025629451703792543,
+   "f": 0.09559253706840559,
+   "n": 120
+  },
+  "Bayestar19": {
+   "a": 0.043349018419902186,
+   "f": 0.07063046908521156,
+   "n": 186
+  }
+ },
+ "sigma_E_form": "sqrt(a^2 + (f E_fit)^2); maps not listed use 'all'",
+ "inputs": {
+  "select": "runs/r2/select_a540v2_pooled.fits (xp-ob)",
+  "fit": "runs/r2/xpob_r2_a540v2_pooled.fits (xp-ob)",
+  "iacob": "teff_ref_iacob.fits",
+  "q25": "teff_ref_q25.fits",
+  "bc": "mist_bc_gaia.npz"
+ }
+}

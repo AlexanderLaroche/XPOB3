@@ -1,0 +1,6 @@
+data
+grids/
+runs/
+__pycache__/
+*.pyc
+xpob/_build/

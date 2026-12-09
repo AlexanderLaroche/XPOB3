@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use XPOB3, please cite Paper I and the Zenodo record (catalogue, templates and this code)."
+title: "XPOB3: OB stars from Gaia DR3 XP spectrophotometry and 3D dust maps (Paper I code and catalogue)"
+version: "v1.0-paper1"
+doi: "10.5281/zenodo.25023736"
+license: MIT
+repository-code: "https://github.com/AlexanderLaroche/XPOB3"
+type: software
+authors:
+  - family-names: Laroche
+    given-names: Alexander
+    orcid: "https://orcid.org/0000-0002-5522-0217"
+    affiliation: "University of Toronto"
+  - family-names: Speagle
+    given-names: Joshua S.
+    orcid: "https://orcid.org/0000-0003-2573-9832"
+    affiliation: "University of Toronto"
+  - family-names: Drout
+    given-names: Maria R.
+    orcid: "https://orcid.org/0000-0001-7081-0082"
+    affiliation: "University of Toronto"
+keywords:
+  - massive stars
+  - OB stars
+  - catalogs
+  - Milky Way
+  - extinction
+  - Gaia XP
+preferred-citation:
+  type: article
+  title: "XPOB3: A Catalog of 1 million OB stars in the Galactic Disk from Gaia DR3 XP spectrophotometry and 3D dust maps"
+  authors:
+    - family-names: Laroche
+      given-names: Alexander
+    - family-names: Speagle
+      given-names: Joshua S.
+    - family-names: Drout
+      given-names: Maria R.
+  year: 2026
