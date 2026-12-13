@@ -2,9 +2,9 @@
 
 This note explains how to rerun the Paper I catalogue from this repository, either from the Gaia query or from an
 intermediate entry point. The Zenodo record (doi:10.5281/zenodo.25023736) holds the catalogue tables, the templates,
-the global XP covariance, the dust-map glue coefficients and a snapshot of this code. Its README.txt describes every
-file. Fit tables, selection tables, held-out runs, injections, thresholds, the dust prior and the member spectra are
-not deposited. They can be rebuilt with the stages below.
+the global XP covariance and the dust-map glue coefficients. Its README.txt describes every file. This code, at tag
+v1.0-paper1, is archived as doi:10.5281/zenodo.25164040. Fit tables, selection tables, held-out runs, injections,
+thresholds, the dust prior and the member spectra are not deposited. They can be rebuilt with the stages below.
 
 ## 1. Prerequisites
 

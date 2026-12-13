@@ -1,8 +1,15 @@
 cff-version: 1.2.0
-message: "If you use XPOB3, please cite Paper I and the Zenodo record (catalogue, templates and this code)."
-title: "XPOB3: OB stars from Gaia DR3 XP spectrophotometry and 3D dust maps (Paper I code and catalogue)"
+message: "If you use XPOB3, please cite Paper I, the catalogue record (doi:10.5281/zenodo.25023736) and this code."
+title: "XPOB3: OB stars from Gaia DR3 XP spectrophotometry and 3D dust maps (Paper I code)"
 version: "v1.0-paper1"
-doi: "10.5281/zenodo.25023736"
+doi: "10.5281/zenodo.25164040"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25164040"
+    description: "This code, all versions (Zenodo)"
+  - type: doi
+    value: "10.5281/zenodo.25023736"
+    description: "The catalogue, templates and covariances (Zenodo)"
 license: MIT
 repository-code: "https://github.com/AlexanderLaroche/XPOB3"
 type: software

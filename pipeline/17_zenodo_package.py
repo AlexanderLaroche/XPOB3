@@ -252,7 +252,7 @@ GAIA_CORRECTED = ("plx", "e_plx")
 GAIA_LICENCE = "https://www.cosmos.esa.int/web/gaia-users/license"
 
 
-def licence_note(names):
+def licence_note(names, snapshot=True):
     """README licence paragraph: our quantities CC BY 4.0; the Gaia DR3 columns (of those in `names`) stay under
     ESA's Gaia licence; Gaia acknowledgement and citations."""
     cop = [c for c in GAIA_COPIED if c in names]
@@ -262,7 +262,7 @@ def licence_note(names):
     paras = [
         "Licence: data Creative Commons Attribution 4.0 International (CC BY 4.0), "
         "https://creativecommons.org/licenses/by/4.0/, for the quantities derived in this work; code MIT (LICENSE in "
-        "the repository and the snapshot).",
+        + ("the repository and the snapshot)." if snapshot else "the repository)."),
         f"Gaia DR3 content: the columns {gaia} are (c) ESA/Gaia/DPAC and remain under ESA's Gaia data licence "
         f"(CC BY-NC 3.0 IGO, {GAIA_LICENCE}).",
         "If you use these files, please also acknowledge Gaia: \"This work has made use of data from the European "
@@ -291,12 +291,14 @@ def readme(a, main_doc, main_hdr, n_main, n_full, sel_hdr, tmpl, git, full_doc=N
       + ": this record (catalogue tables, templates, covariances, coefficients"
       + (", code snapshot)." if a.code_archive else ")."))
     w(f"Code: {a.code_url}" + (f", tag {a.code_tag}" if a.code_tag else "")
-      + (f"; snapshot in this record: {Path(a.code_archive).name} (commit {a._snap_commit})" if a.code_archive else "")
+      + (f"; snapshot in this record: {Path(a.code_archive).name} (commit {a._snap_commit})" if a.code_archive else
+         f" (commit {a._snap_commit})" if a._snap_commit else "")
+      + (f"; archived on Zenodo as doi:{a.code_doi} (https://doi.org/{a.code_doi})" if a.code_doi else "")
       + (f". The tables' header CODEGIT names this commit; its step 16 rebuilds them column for column"
-         if a.code_archive and a._snap_commit == git["commit"] else
+         if a._snap_commit and a._snap_commit == git["commit"] else
          f". The tables were written by commit {git['commit']}{' (dirty working tree)' if git['dirty'] else ''}"
          " (header CODEGIT)") + ".")
-    L += licence_note({d[0] for d in main_doc} | {d[0] for d in (full_doc or [])})
+    L += licence_note({d[0] for d in main_doc} | {d[0] for d in (full_doc or [])}, snapshot=bool(a.code_archive))
     w("Paper: [Paper I reference].")
     w("")
     w("Files")
@@ -331,7 +333,7 @@ def readme(a, main_doc, main_hdr, n_main, n_full, sel_hdr, tmpl, git, full_doc=N
         rows += [("Sec. 2.4, Table 7, App. A", "glue coefficients, c_m(E) knots", GLUE_CSV),
                  ("Sec. 2.2, 2.4, App. A", "extinction prior E_map, e_E_map", "'Reproducing E_map' below")]
     rows.append(("whole paper", "code (pipeline, fitter)", (Path(a.code_archive).name + "; " if a.code_archive else "")
-                 + a.code_url))
+                 + a.code_url + (f"; doi:{a.code_doi}" if a.code_doi else "")))
     for a_, b_, c_ in rows:
         w(f"  {a_:26s} {b_:33s} {c_}")
     w("")
@@ -564,6 +566,9 @@ def main():
                     "listed in the README and MANIFEST, with the commit stored in the archive")
     ap.add_argument("--code-url", default="https://github.com/AlexanderLaroche/XPOB3")
     ap.add_argument("--code-tag", default="", help="git tag of the snapshot (e.g. v1.0-paper1)")
+    ap.add_argument("--code-doi", default="", help="DOI of the separate Zenodo software record of --code-tag (README; "
+                    "use instead of --code-archive when the code is archived on its own)")
+    ap.add_argument("--code-commit", default="", help="commit of --code-tag when there is no --code-archive (README)")
     ap.add_argument("--glue-coeff", default=None,
                     help=f"glued-prior coefficient file (calibration/glue_coeff_g2.json): writes {GLUE_CSV}")
     ap.add_argument("--check-emap", action="store_true",
@@ -586,6 +591,9 @@ def main():
             tf_.next()
             a._snap_commit = tf_.pax_headers.get("comment")       # git archive stores the commit here
         assert a._snap_commit and len(a._snap_commit) == 40, f"{a.code_archive}: no git commit in the archive"
+    elif a.code_commit:
+        assert len(a.code_commit) == 40, "--code-commit: give the full 40-character hash"
+        a._snap_commit = a.code_commit
     for nm in names:
         if a.readme_only and nm not in ("README.txt", "columns.txt", "MANIFEST.txt", GLUE_CSV,
                                         Path(a.code_archive or "-").name):

@@ -7,7 +7,8 @@ There is no distance cut.
 Paper I uses release **r3.4** (`--release r34`, final run r34d): **1,035,489 OB stars**, 1,528 of them labelled O.
 This repository reproduces the catalogue from the Gaia archive query onward. The catalogue tables, the 2,145 templates
 (2,021 empirical + 124 IACOB O/B) with their covariances and the global XP covariance are deposited on Zenodo
-([doi:10.5281/zenodo.25023736](https://doi.org/10.5281/zenodo.25023736), with a snapshot of this code); `xpob.templates.template_at` returns the template and its covariance at any point of the
+([doi:10.5281/zenodo.25023736](https://doi.org/10.5281/zenodo.25023736)); this code is archived separately
+([doi:10.5281/zenodo.25164040](https://doi.org/10.5281/zenodo.25164040), tag v1.0-paper1); `xpob.templates.template_at` returns the template and its covariance at any point of the
 dereddened CMD. The Python package is `xpob` (`python -m xpob.fit`, ...): `pip install .` installs it with numpy,
 scipy, astropy and h5py, enough for `template_at` on the Zenodo files; `pip install .[pipeline]` adds the rest.
 
@@ -19,7 +20,7 @@ licence (CC BY-NC 3.0 IGO); please also acknowledge Gaia (Zenodo README.txt).
 > 1.3.1, fused CUDA paths). Step 16 reproduces the research catalogue of run r34d row for row and column for
 > column, and steps 17 and 18 build the Zenodo record from it ([how](#the-paper-i-catalogue-r34)). Releases
 > r31–r33 stay for the acceptance checks; r3.1 and r3.2 were checked product by product (fits, selection,
-> thresholds, dust prior, template grid). Still to fill: the Paper I reference (the Zenodo DOI is reserved). The figures
+> thresholds, dust prior, template grid). Still to fill: the Paper I reference. The figures
 > are those of Paper I (r34d).
 
 ### Paper I → files and functions
@@ -36,7 +37,8 @@ licence (CC BY-NC 3.0 IGO); please also acknowledge Gaia (Zenodo README.txt).
 | §3, §6, App. B | the fit, its evidences and the binary thresholds | — | `python -m xpob.fit` (`xpob/fit.py`, [notes](docs/likelihood.md)), `pipeline/11_holdout_null.py`, `12_inject_real.py`, `13_thresholds.py` |
 | whole paper | the pipeline, Gaia query to Zenodo files | — | `pipeline/`, [stages](#the-pipeline-in-five-stages), [Paper I run](#the-paper-i-catalogue-r34) |
 
-**Citing:** Paper I ([reference to come]) and the Zenodo record, doi:[10.5281/zenodo.25023736](https://doi.org/10.5281/zenodo.25023736) (see `CITATION.cff`).
+**Citing:** Paper I ([reference to come]), the catalogue record doi:[10.5281/zenodo.25023736](https://doi.org/10.5281/zenodo.25023736)
+and, for the code, doi:[10.5281/zenodo.25164040](https://doi.org/10.5281/zenodo.25164040) (see `CITATION.cff`).
 
 **Notes for readers** (some numbers in them are from earlier runs; the paper has the final ones):
 [the likelihood and evidence](docs/likelihood.md) ·
@@ -216,8 +218,8 @@ python pipeline/17_zenodo_package.py --release r33 --version r3.4 --run r34d --c
     --ms-grid grids/main_sequence_stars/attr_fix/ms_af_rej3d8_cal.h5 \
     --hot-grid grids/main_sequence_stars/hot_iacob/ms_af_rej3d8_iacobV3sg_v2_D2p0_cal.h5 \
     --global-cov runs/r34/global_cov/global_cov.fits --glue-coeff calibration/glue_coeff_g2.json --check-emap \
-    --doi 10.5281/zenodo.25023736 --code-archive xpob3_code_v1.0.tar.gz --code-tag v1.0-paper1 --out runs/r34/zenodo
-# xpob3_code_v1.0.tar.gz: git archive --format=tar.gz --prefix=XPOB3-v1.0/ -o xpob3_code_v1.0.tar.gz v1.0-paper1
+    --doi 10.5281/zenodo.25023736 --code-tag v1.0-paper1 --code-commit 0222872dba1c3276541dc7899c45f4606309244e \
+    --code-doi 10.5281/zenodo.25164040 --out runs/r34/zenodo
 ```
 
 `--release r33` with the r34 metadata, MS grid and hot grid given explicitly is how the r34d catalogue was made
