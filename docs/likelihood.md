@@ -48,7 +48,7 @@ $`(BP-RP)_0`$ and $`M_{G,0}`$ and a fractional covariance $`\mathbf{F}_j`$ (Sect
 | r3.3 | `attr_fix/ms_af_rej3_cal.h5` | 2,021 | 0.0193–0.0264 in 7 colour bands, on S + M |
 | r3.4 (Paper I) | `attr_fix/ms_af_rej3d8_cal.h5` (D8) | 2,021 | 0.0002–0.027 in 7 colour bands, on S only; M at full weight |
 
-![Templates](figures/p1_templates.png)
+![Templates](figures/p1_cmd_templates.png)
 
 **Single star (MS).** For template $`j`$,
 
@@ -286,7 +286,7 @@ $`\Delta\chi^2 \approx 59`$ at their 99th percentile, while injected pairs ($`q 
 template floor, not noise, limits detection there. With perfect templates and a perfect parallax, no pair with a
 primary hotter than 14 kK reaches $`\Delta\chi^2 = 10`$ (at most 6 above 15 kK).
 
-![Binaries](figures/p1_binaries.png)
+![Binaries](figures/p1_binary_physics.png)
 
 ## 9. Points worth a statistician's scrutiny
 

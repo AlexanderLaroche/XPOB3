@@ -33,7 +33,7 @@ Outputs in --out (refuses existing files without --overwrite):
                         columns, then the flag bits
   MANIFEST.txt          file sizes and md5 sums
   dust_glue_coefficients.csv  (only with --glue-coeff, e.g. calibration/glue_coeff_g2.json, the coefficient file of
-                        step 6d's prior) the glued-prior coefficients of Bayestar19 and DECaPS (Paper I Table 7) and
+                        step 6d's prior) the glued-prior coefficients of Bayestar19 and DECaPS (the glue table of Paper I) and
                         the c_m(E) knots; also written with --readme-only. The README then also has a "Reproducing
                         E_map" section; --check-emap checks its recipe against the full table's E_map column
 """
@@ -203,9 +203,26 @@ def templates(ms_grid, hot_grid, out):
                    "UNITS": "mean_flux in 1e-18 W m-2 nm-1, dereddened, at 10 pc"})
     for k in ("KAPBANDS", "KAPEDGES", "TCOVFORM", "IACOBREG", "HOTIACOB"):
         if k in hot.meta:
-            t.meta[k] = hot.meta[k]
+            t.meta[k] = plain(hot.meta[k])
     t.write(out, path="__astropy_table__", serialize_meta=True, compression="lzf", overwrite=True)
     return t
+
+
+# Release wording for grid metadata that names internal build steps (the r3.4 grids); other values pass through.
+PLAIN_META = {
+    "kappa_t S_t + M_t (D8; IACOB rows: kappa_t of the D8 bands at their colour)":
+        "kappa_t S_t + M_t (IACOB rows: kappa_t of the colour band at their colour)",
+    "kappa_t S_t + M_t (D8)": "kappa_t S_t + M_t",
+    "D2p0: IACOB rows + (0.02^2/0.02) x unit-diagonal pooled shape scatter of the set "
+    "(analysis/josh_review/iacob_reg/write_grid.py); added unscaled to the D8 IACOB rows "
+    "(analysis/physpar/hot_iacob/add_d2_on_d8.py)":
+        "a 2% shape regulariser, (0.02^2/0.02) x the unit-diagonal pooled shape scatter of the IACOB set, "
+        "added without kappa scaling",
+}
+
+
+def plain(v):
+    return PLAIN_META.get(str(v), v)
 
 
 def flag_bits(hdr):
@@ -280,8 +297,9 @@ def licence_note(names, snapshot=True):
 def readme(a, main_doc, main_hdr, n_main, n_full, sel_hdr, tmpl, git, full_doc=None, gcov=None, glue=None):
     L = []
     w = L.append
-    w("XPOB3: hot (OB) stars from Gaia DR3 XP spectra (Paper I catalogue), Zenodo record")
-    w("=" * 78)
+    title = a.title or "XPOB3: hot (OB) stars from Gaia DR3 XP spectra (Paper I catalogue), Zenodo record"
+    w(title)
+    w("=" * len(title))
     w("")
     version = a.version or a.release
     w(f"Catalogue version {version}" + (f" (run {a.run})" if a.run else "") + "; built by pipeline/16_postfit.py"
@@ -299,7 +317,7 @@ def readme(a, main_doc, main_hdr, n_main, n_full, sel_hdr, tmpl, git, full_doc=N
          f". The tables were written by commit {git['commit']}{' (dirty working tree)' if git['dirty'] else ''}"
          " (header CODEGIT)") + ".")
     L += licence_note({d[0] for d in main_doc} | {d[0] for d in (full_doc or [])}, snapshot=bool(a.code_archive))
-    w("Paper: [Paper I reference].")
+    w(f"Paper: {a.paper or '[Paper I reference]'}.")
     w("")
     w("Files")
     w("-----")
@@ -319,23 +337,28 @@ def readme(a, main_doc, main_hdr, n_main, n_full, sel_hdr, tmpl, git, full_doc=N
           " tests/, calibration/, docs/")
     w("  README.txt           this file;  MANIFEST.txt  sizes and md5 sums")
     w("")
-    w("Paper I -> files and code")
-    w("-------------------------")
-    rows = [("Sec. 7.4, App. C", "the catalog", "xpob3_main.fits (columns: columns.txt)")]
+    w("Paper I -> files and code (by section name)")
+    w("-------------------------------------------")
+    rows = [("section Data products; appendix Catalog columns", "the catalog", "xpob3_main.fits (columns: columns.txt)")]
     if n_full is not None:
-        rows.append(("Sec. 7.4, App. C", "all fitted stars", "xpob3_full.fits"))
+        rows.append(("section Data products; appendix Catalog columns", "all fitted stars", "xpob3_full.fits"))
     if tmpl is not None:
-        rows += [("Sec. 3.1, 7.4, App. B", "templates and covariances", "xpob3_templates.h5"),
-                 ("Sec. 7.4", "template at any CMD point", "xpob.templates.template_at(c0, mg0, grid='xpob3_templates.h5')")]
+        rows += [("section Data-driven templates; appendix The covariance of the likelihood", "templates and covariances",
+                  "xpob3_templates.h5"),
+                 ("section Data-driven templates", "template at any CMD point",
+                  "xpob.templates.template_at(c0, mg0, grid='xpob3_templates.h5')")]
     if gcov is not None:
-        rows.append(("App. B", "global XP covariance", "xpob3_global_cov.fits"))
+        rows.append(("appendix The covariance of the likelihood", "global XP covariance", "xpob3_global_cov.fits"))
     if glue is not None:
-        rows += [("Sec. 2.4, Table 7, App. A", "glue coefficients, c_m(E) knots", GLUE_CSV),
-                 ("Sec. 2.2, 2.4, App. A", "extinction prior E_map, e_E_map", "'Reproducing E_map' below")]
+        rows += [("section Extinction prior from 3D dust maps; appendix Dust map correction",
+                  "glue coefficients, c_m(E) knots", GLUE_CSV),
+                 ("sections Parallaxes and distances, Extinction prior from 3D dust maps",
+                  "extinction prior E_map, e_E_map", "'Reproducing E_map' below")]
     rows.append(("whole paper", "code (pipeline, fitter)", (Path(a.code_archive).name + "; " if a.code_archive else "")
                  + a.code_url + (f"; doi:{a.code_doi}" if a.code_doi else "")))
     for a_, b_, c_ in rows:
-        w(f"  {a_:26s} {b_:33s} {c_}")
+        w(f"  {b_:33s} {c_}")
+        w(f"  {'':33s} Paper I: {a_}")
     w("")
     w("Main table: selection")
     w("---------------------")
@@ -426,8 +449,8 @@ def readme(a, main_doc, main_hdr, n_main, n_full, sel_hdr, tmpl, git, full_doc=N
         w("  extinction directions (P = I - B (B^T B)^-1 B^T, B = [1, A_lambda]). Fractional flux^2 on the 60-pixel")
         w("  XP sampling (WAVE table, nm). Primary HDU: pooled over the colour bands, weighted by their effective")
         w("  number of stars; BANDk HDUs: per (BP-RP)_0 band (header C0LO, C0HI). DIAGNOSTIC ONLY: the fit does not")
-        w("  use it. Paper I, appendix (global covariance).")
-        w(f"  Holdout {gcov.get('HOLDOUT')}; {gcov.get('NSTARS'):,} members; template term {gcov.get('TCOVFORM')};")
+        w("  use it. Paper I, appendix The covariance of the likelihood.")
+        w(f"  Holdout {gcov.get('HOLDOUT')}; {gcov.get('NSTARS'):,} members; template term {plain(gcov.get('TCOVFORM'))};")
         w(f"  split-half noise of the largest eigenvalue {100 * float(gcov.get('SPLITNS', float('nan'))):.2f}% rms.")
         w("")
     if tmpl is not None:
@@ -447,15 +470,15 @@ def readme(a, main_doc, main_hdr, n_main, n_full, sel_hdr, tmpl, git, full_doc=N
         w("  semi-definite cone, as the fitter does (float32 storage adds tiny negative eigenvalues).")
         w("  To compare a template with an observed spectrum, add the spectrum's own XP covariance (both dereddened, at 10 pc).")
         if "TCOVFORM" in tmpl.meta:
-            w(f"  TCOVFORM (calibration of the stored terms): {tmpl.meta['TCOVFORM']}.")
-            if "D8" in str(tmpl.meta["TCOVFORM"]):
-                w("  D8: scatter_frac = kappa_t S_t / kappa_0 and mean_cov_frac = M_t / kappa_0, so the template covariance")
+            w(f"  TCOVFORM (calibration of the stored terms): {plain(tmpl.meta['TCOVFORM'])}.")
+            if str(plain(tmpl.meta["TCOVFORM"])).startswith("kappa_t S_t + M_t"):
+                w("  That is, scatter_frac = kappa_t S_t / kappa_0 and mean_cov_frac = M_t / kappa_0, so the template covariance")
                 w("  is kappa_t S_t + M_t: kappa scales only the intrinsic shape scatter S_t; the uncertainty of the mean M_t")
                 w("  enters at full weight.")
         else:
             w("  TCOVFORM (calibration of the stored terms): kappa (S + M), both terms scaled by kappa/kappa_0.")
         if "IACOBREG" in tmpl.meta:
-            w(f"  IACOB rows: {tmpl.meta['IACOBREG']}.")
+            w(f"  IACOB rows: {plain(tmpl.meta['IACOBREG'])}.")
         w("  Python: from xpob.templates import template_at")
         w("          t = template_at(-0.25, -1.0, grid='xpob3_templates.h5')       # (BP-RP)_0, M_G,0")
         w("          t['flux'], t['cov'], t['wavelength']                          # (60,), (60, 60), nm")
@@ -466,8 +489,10 @@ def readme(a, main_doc, main_hdr, n_main, n_full, sel_hdr, tmpl, git, full_doc=N
     if glue is not None:
         w(f"Extinction prior coefficients ({GLUE_CSV})")
         w("-" * (32 + len(GLUE_CSV)))
-        w("  The glue that puts Bayestar19 and DECaPS on the Edenhofer et al. 2024 scale (Paper I, eq. glue, Table 7;")
-        w(f"  {Path(a.glue_coeff).name}, pipeline/06d_blend_prior.py). E in Zhang, Green & Rix 2023 units (A_V = 2.779 E):")
+        w("  The glue that puts Bayestar19 and DECaPS on the Edenhofer et al. 2024 scale (Paper I, section Extinction")
+        w("  prior from 3D dust maps and appendix Dust map correction; "
+          f"{Path(a.glue_coeff).name}, pipeline/06d_blend_prior.py).")
+        w("  E in Zhang, Green & Rix 2023 units (A_V = 2.779 E):")
         w("    E_map = s(d) [1 + beta (min(|b|, b_max) - b_pivot)] [1 + (c(E) - 1) f(d)] E_m / [1 + (E_m/E_c)^n]^(1/n),")
         w("  E_m = unit_conversion x the native map value; s(d) linear in log d between 1.25, 2.0 and 4.5 kpc, flat")
         w(f"  outside; f(d) = 1 within {glue['cE_fade_d_kpc'][0]} kpc, falling linearly in log d to 0 at "
@@ -568,6 +593,8 @@ def main():
     ap.add_argument("--code-tag", default="", help="git tag of the snapshot (e.g. v1.0-paper1)")
     ap.add_argument("--code-doi", default="", help="DOI of the separate Zenodo software record of --code-tag (README; "
                     "use instead of --code-archive when the code is archived on its own)")
+    ap.add_argument("--title", default="", help="README title line (the Zenodo record title)")
+    ap.add_argument("--paper", default="", help="README 'Paper:' line (reference of Paper I)")
     ap.add_argument("--code-commit", default="", help="commit of --code-tag when there is no --code-archive (README)")
     ap.add_argument("--glue-coeff", default=None,
                     help=f"glued-prior coefficient file (calibration/glue_coeff_g2.json): writes {GLUE_CSV}")

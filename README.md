@@ -27,14 +27,14 @@ licence (CC BY-NC 3.0 IGO); please also acknowledge Gaia (Zenodo README.txt).
 
 | Paper I | What | Zenodo file ([10.5281/zenodo.25023736](https://doi.org/10.5281/zenodo.25023736)) | Repository |
 |---|---|---|---|
-| §7.4, App. C | the catalog: 1,035,489 OB stars | `xpob3_main.fits` (`README.txt`, `columns.txt`) | `pipeline/16_postfit.py`, `17_zenodo_package.py` |
-| §7.4, App. C | the full table: all 6,791,798 fitted stars, with `OB` and `in_main` | `xpob3_full.fits` | same |
-| §3.1, §7.4, App. B | the 2,145 templates (2,021 empirical + 124 IACOB O/B) and their covariances | `xpob3_templates.h5` | `pipeline/09*` (grid), `09h_hot_grid.py` (IACOB rows) |
-| §7.4 | template spectrum and covariance anywhere in the dereddened CMD | `xpob3_templates.h5` | `xpob.templates.template_at(c0, mg0, grid="xpob3_templates.h5")`; `pip install .`; `tests/test_release_files.py` |
+| §4.2, App. C | the catalog: 1,035,489 OB stars | `xpob3_main.fits` (`README.txt`, `columns.txt`) | `pipeline/16_postfit.py`, `17_zenodo_package.py` |
+| §4.2, App. C | the full table: all 6,791,798 fitted stars, with `OB` and `in_main` | `xpob3_full.fits` | same |
+| §3.1, §4.2, App. B | the 2,145 templates (2,021 empirical + 124 IACOB O/B) and their covariances | `xpob3_templates.h5` | `pipeline/09*` (grid), `09h_hot_grid.py` (IACOB rows) |
+| §3.1 | template spectrum and covariance anywhere in the dereddened CMD | `xpob3_templates.h5` | `xpob.templates.template_at(c0, mg0, grid="xpob3_templates.h5")`; `pip install .`; `tests/test_release_files.py` |
 | App. B (global covariance figure) | the global XP covariance (diagnostic, not used in the fit) | `xpob3_global_cov.fits` | `pipeline/18_global_cov.py` |
-| §2.4 Eq. (glue), Table 7, App. A | glue coefficients of Bayestar19 and DECaPS and the c_m(E) knots | `dust_glue_coefficients.csv` | `calibration/glue_coeff_g2.json`, `pipeline/06d_blend_prior.py` |
+| §2.4, Eq. (6), Table 5, App. A | glue coefficients of Bayestar19 and DECaPS and the c_m(E) knots | `dust_glue_coefficients.csv` | `calibration/glue_coeff_g2.json`, `pipeline/06d_blend_prior.py` |
 | §2.2, §2.4, App. A | the extinction prior `E_map` (and its width `e_E_map`, full table) | `README.txt`, "Reproducing E_map" | `pipeline/05_edsd_distance.py`, `06_query_extinction.py`, `06c_extinction_prior.py`, `06d_blend_prior.py` |
-| §3, §6, App. B | the fit, its evidences and the binary thresholds | — | `python -m xpob.fit` (`xpob/fit.py`, [notes](docs/likelihood.md)), `pipeline/11_holdout_null.py`, `12_inject_real.py`, `13_thresholds.py` |
+| §3, App. B | the fit, its evidences and the binary thresholds (§3.4) | — | `python -m xpob.fit` (`xpob/fit.py`, [notes](docs/likelihood.md)), `pipeline/11_holdout_null.py`, `12_inject_real.py`, `13_thresholds.py` |
 | whole paper | the pipeline, Gaia query to Zenodo files | — | `pipeline/`, [stages](#the-pipeline-in-five-stages), [Paper I run](#the-paper-i-catalogue-r34) |
 
 **Citing:** Paper I ([reference to come]), the catalogue record doi:[10.5281/zenodo.25023736](https://doi.org/10.5281/zenodo.25023736)
@@ -46,7 +46,7 @@ and, for the code, doi:[10.5281/zenodo.25164040](https://doi.org/10.5281/zenodo.
 [the catalogue choices](docs/catalogue.md) ·
 [how to rerun](docs/rerun.md)
 
-![The sky distribution of the 1,035,489 OB stars of Paper I](docs/figures/p1_allsky.png)
+![The sky distribution of the 1,035,489 OB stars of Paper I (a), compared with the 66,445 hot stars of HWR26 (b), and their latitude distributions (c)](docs/figures/p1_sky_hwr.png)
 
 ## How it works
 
@@ -58,23 +58,24 @@ Every star is fitted twice: as one main-sequence star (MS) and as an unresolved 
 
 The model is m = e^(−u) α t_j 10^(−0.4 a ΔE): template t_j, scaled by the distance correction u = ln k (prior
 from the parallax), the flux scale α (prior width 3%) and the extinction correction ΔE about the 3D dust map value
-(prior width σ_E of the map), along the extinction curve a (Zhang, Green & Rix 2023). The numbers in the figure:
+(prior width σ_E of the map), along the extinction curve a (Zhang, Green & Rix 2023). The tags in the figure name the
+Paper I sections. The steps:
 
-1. **Templates.** 2,021 empirical templates, each the mean spectrum of the single-star main-sequence members in
-   one cell of the dereddened colour–magnitude diagram.
-2. **Errors.** The covariance C is the Gaia XP covariance, plus calibration floors (global, per band, per pixel;
-   `xpob/xpsampler.py`), plus the template's member scatter scaled by κ.
-3. **Extinction search.** Every template (and every template pair) is screened at extinctions from 0.2 to 1.25
-   E_map; the fit then starts from the best one, with the Gaussian priors. A fast closed-form screen keeps the best
-   candidates, which are refined exactly.
-4. **Likelihood.** χ² of the XP data against m, plus the priors. The templates are weighted by their marginal
-   likelihood, which gives the evidence of each model and E_fit = E_map + ΔE.
-5. **Catalogue.** E_fit gives (BP−RP)₀,fit and M_G,0; OB means bluer than Teff = 10 kK. Teff follows from the
-   colour relation, log L from M_G,0 and BC_G(Teff), mass and age from MIST tracks, and the MS+MS-versus-MS
-   evidence ratio, calibrated on held-out template members, gives the binary flag.
+- **Templates (§3.1).** 2,021 empirical templates, each the mean spectrum of the single-star main-sequence members in
+  one cell of the dereddened colour–magnitude diagram.
+- **Errors (App. B).** The covariance C is the Gaia XP covariance, plus calibration floors (global, per band, per pixel;
+  `xpob/xpsampler.py`), plus the template's member scatter scaled by κ.
+- **Extinction search (§3.2).** Every template (and every template pair) is screened at extinctions from 0.2 to 1.25
+  E_map; the fit then starts from the best one, with the Gaussian priors. A fast closed-form screen keeps the best
+  candidates, which are refined exactly.
+- **Likelihood (§3.2).** χ² of the XP data against m, plus the priors. The templates are weighted by their marginal
+  likelihood, which gives the evidence of each model and E_fit = E_map + ΔE.
+- **Catalogue (§3.3, §3.4, §4.1).** E_fit gives (BP−RP)₀,fit and M_G,0; OB means bluer than Teff = 10 kK. Teff follows from the
+  colour relation, log L from M_G,0 and BC_G(Teff), mass and age from MIST tracks, and the MS+MS-versus-MS
+  evidence ratio, calibrated on held-out template members, gives the binary flag.
 
-Example fits across the dereddened colour–magnitude diagram, from an O9 IV star to the 10 kK boundary (black: XP
-spectrum; line: best single-star model; lower panels: residuals in σ):
+Example fits across the dereddened colour–magnitude diagram, from an O9 IV star to the 10 kK boundary (left: their
+place in the CMD; black: XP spectrum; line: best single-star model; lower panels: residuals in σ):
 
 ![Example fits](docs/figures/p1_example_fits.png)
 
@@ -163,7 +164,7 @@ How often a true single star looks like a pair (the null), and how often a real 
 | 15 | `15_parameters.py` | colour Teff and log L with intervals, quality flags | `runs/<release>/catalogue.fits` |
 | 15b | `15b_rv_column.py` | R_V diagnostic: one-template refit of every catalogue star with a free extinction-curve shape (G23 direction, CPU, ~1.3 ms per star); the R_V term of the log L error | `runs/<release>/rv_column.fits` |
 | 16 | `16_postfit.py` | the Paper I catalogue: (BP−RP)₀,fit < +0.007 (10 kK, colour–Teff relation v1), parallax S/N > 2 (with MA22's RUWE > 1.4 factor), fit quality, SFD and E-pocket rules; high-E misfits (hot pass, bit 65536; base grid, bit 131072) and final Teff < 10 kK (bit 262144) go to the full table only; Teff (colour, IACOB hot-pass label or blend), `p_OB`, `P_O`, log L, MIST mass and age with Monte Carlo 16/84% (`xpob.mist`), binary columns, flag bits; release column names (`--internal-names`: the research names); `--full-out`: every fitted star. Replaces 15a/15 | `runs/<release>/xpob3_main.fits`, `xpob3_full.fits` |
-| 17 | `17_zenodo_package.py` | the Zenodo record: `xpob3_main.fits`, `xpob3_full.fits`, `xpob3_templates.h5` (empirical + IACOB templates with labels, readable by `xpob.templates.template_at`), `README.txt`, `columns.txt`, `MANIFEST.txt`; with `--global-cov`, `xpob3_global_cov.fits`; with `--glue-coeff`, `dust_glue_coefficients.csv` (glued dust-prior coefficients and c_m(E) knots, Paper I Table 7) | `runs/<release>/zenodo/` |
+| 17 | `17_zenodo_package.py` | the Zenodo record: `xpob3_main.fits`, `xpob3_full.fits`, `xpob3_templates.h5` (empirical + IACOB templates with labels, readable by `xpob.templates.template_at`), `README.txt`, `columns.txt`, `MANIFEST.txt`; with `--global-cov`, `xpob3_global_cov.fits`; with `--glue-coeff`, `dust_glue_coefficients.csv` (glued dust-prior coefficients and c_m(E) knots, Paper I Table 5) | `runs/<release>/zenodo/` |
 | 18 | `18_global_cov.py` | the global XP covariance (Paper I appendix): excess residual covariance of held-out members over the XP + template term, per colour band and pooled; diagnostic only, not used in the fit (CPU) | `runs/<release>/global_cov/global_cov.fits`, `results.npz` |
 
 ### Inputs and units

@@ -24,7 +24,7 @@ The full column list is in the paper appendix. This page covers the main columns
 | r3.4 refit | The r3.3 margin subset (below) plus the 403,043 P1 extra fits (step 7j) | 6,791,798 (fit table = `xpob3_full.fits`) |
 | r3.2 refit subset (history) | Only stars that an earlier fit put at (BP−RP)₀ < +0.01 | 2,953,442 (r3.2 fit table) |
 
-![Fit sample CMD](figures/p1_cmd_sample.png)
+![Fit sample CMD](figures/p1_cmd_templates.png)
 
 Notes:
 
@@ -126,7 +126,7 @@ Left out at write time (full table only): 58,279 hot-pass high-E misfits (bit 65
 9,619 base-grid high-E misfits (bit 131072; 37,081 flagged in the full table) and 381 refit rows with Teff < 10 kK
 that are not already bit 65536 (bit 262144; 527 catalogue rows before the drop, 1,234 in the full table).
 
-![Sky distribution](figures/p1_allsky.png)
+![Sky distribution](figures/p1_sky_hwr.png)
 
 ### 1.4 Purity and completeness (r3.4, catalogue, S/N > 2)
 
