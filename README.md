@@ -20,7 +20,7 @@ licence (CC BY-NC 3.0 IGO); please also acknowledge Gaia (Zenodo README.txt).
 > 1.3.1, fused CUDA paths). Step 16 reproduces the research catalogue of run r34d row for row and column for
 > column, and steps 17 and 18 build the Zenodo record from it ([how](#the-paper-i-catalogue-r34)). Releases
 > r31–r33 stay for the acceptance checks; r3.1 and r3.2 were checked product by product (fits, selection,
-> thresholds, dust prior, template grid). Still to fill: the Paper I reference. The figures
+> thresholds, dust prior, template grid). Paper I: [arXiv:2612.24882](https://arxiv.org/abs/2612.24882). The figures
 > are those of Paper I (r34d).
 
 ### Paper I → files and functions
@@ -37,7 +37,7 @@ licence (CC BY-NC 3.0 IGO); please also acknowledge Gaia (Zenodo README.txt).
 | §3, App. B | the fit, its evidences and the binary thresholds (§3.4) | — | `python -m xpob.fit` (`xpob/fit.py`, [notes](docs/likelihood.md)), `pipeline/11_holdout_null.py`, `12_inject_real.py`, `13_thresholds.py` |
 | whole paper | the pipeline, Gaia query to Zenodo files | — | `pipeline/`, [stages](#the-pipeline-in-five-stages), [Paper I run](#the-paper-i-catalogue-r34) |
 
-**Citing:** Paper I ([reference to come]), the catalogue record doi:[10.5281/zenodo.25023736](https://doi.org/10.5281/zenodo.25023736)
+**Citing:** Paper I (Laroche, Speagle & Drout 2026, [arXiv:2612.24882](https://arxiv.org/abs/2612.24882)), the catalogue record doi:[10.5281/zenodo.25023736](https://doi.org/10.5281/zenodo.25023736)
 and, for the code, doi:[10.5281/zenodo.25164040](https://doi.org/10.5281/zenodo.25164040) (see `CITATION.cff`).
 
 **Notes for readers** (some numbers in them are from earlier runs; the paper has the final ones):

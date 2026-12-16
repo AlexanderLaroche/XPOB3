@@ -35,7 +35,7 @@ keywords:
   - Gaia XP
 preferred-citation:
   type: article
-  title: "XPOB3: Catalog of 1 million OB-type stars in the Galactic Disk from Gaia DR3 XP spectrophotometry and 3D dust maps"
+  title: "XPOB3: A catalog of 1 million OB stars in the Galactic Disk from Gaia DR3 XP spectrophotometry and 3D dust maps"
   authors:
     - family-names: Laroche
       given-names: Alexander
@@ -44,3 +44,8 @@ preferred-citation:
     - family-names: Drout
       given-names: Maria R.
   year: 2026
+  identifiers:
+    - type: other
+      value: "arXiv:2612.24882"
+      description: "Paper I on arXiv"
+  url: "https://arxiv.org/abs/2612.24882"
